@@ -22,8 +22,11 @@ Com o Flow Automação, é possível realizar:
 - FastAPI para criar rotas e recursos por API;
 - SQLite para armazenar os documentos e informações processadas sem a necessidade de configurar um servidor de banco de dados à parte;
 - PyMuPDF para realizar a leitura dos arquivos PDF e extrair o texto;
-- Regex para identificar padrões específicos como datas, CNPJs e números de processos.
+- Regex para identificar padrões específicos como datas, CNPJs e números de processos;
+- HTML, como estruturação da interface;
+- CSS para estilização do dashboard.
 
+## Estrutura do projeto
 ```text
 flowautomation/
 ├── app/
@@ -31,12 +34,20 @@ flowautomation/
 │   ├── classificador.py
 │   ├── extrator.py
 │   └── main.py
+├── templates/
+│   └── index.html
+├── static/
+│   └── style.css
 ├── uploads/
 ├── requirements.txt
 └── README.md
 ```
 
-Nessa estrutura, o banco de dados trata do armazenamento e de consultas, o classificador identifica o tipo de documento e o classifica, o extrator localiza informações no texto e o arquivo principal vai integrar essas funcionalidades.
+Nessa estrutura, o banco de dados trata do armazenamento e de consultas, o classificador identifica o tipo de documento e o classifica, o extrator localiza informações no texto e o arquivo principal vai integrar essas funcionalidades. Já as pastas templates e static armazenam os arquivos HTML e CSS respectivamente.
+
+## Demonstração do Flow Automação
+Abaixo está uma captura de tela do Flow Automação em funcionamento:
+![Dashboard do FlowAutomation](screenshots/dashboard.png)
 
 ## Como executar o Flow Automação
 1) Clone o repositório

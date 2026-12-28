@@ -65,3 +65,89 @@ def buscar_documento_por_id(documento_id):
         return dict(documento)
     else:
         return None
+
+def contar_documentos():
+    conexao = sqlite3.connect(CAMINHO_BANCO)
+    cursor = conexao.cursor()
+
+    cursor.execute("""
+        SELECT COUNT(*) FROM documentos
+    """)
+
+    total = cursor.fetchone()[0]
+    conexao.close()
+
+    return total
+
+def contar_procuracoes():
+    conexao = sqlite3.connect(CAMINHO_BANCO)
+    cursor = conexao.cursor()
+
+    cursor.execute("""
+        SELECT COUNT(*) FROM documentos WHERE tipo_documento = ?
+    """, ('Procuração',))
+    total = cursor.fetchone()[0]
+    conexao.close()
+
+    return total
+
+def contar_contratos():
+    conexao = sqlite3.connect(CAMINHO_BANCO)
+    cursor = conexao.cursor()
+
+    cursor.execute("""
+        SELECT COUNT(*) FROM documentos WHERE tipo_documento = ?
+    """, ('Contrato',))
+    total = cursor.fetchone()[0]
+    conexao.close()
+
+    return total
+
+def contar_peticoes():
+    conexao = sqlite3.connect(CAMINHO_BANCO)
+    cursor = conexao.cursor()
+
+    cursor.execute("""
+        SELECT COUNT(*) FROM documentos WHERE tipo_documento = ?
+    """, ('Petição',))
+    total = cursor.fetchone()[0]
+    conexao.close()
+
+    return total
+
+def contar_sentencas():
+    conexao = sqlite3.connect(CAMINHO_BANCO)
+    cursor = conexao.cursor()
+
+    cursor.execute("""
+        SELECT COUNT(*) FROM documentos WHERE tipo_documento = ?
+    """, ('Sentença',))
+    total = cursor.fetchone()[0]
+    conexao.close()
+
+    return total
+
+def pesquisar_documentos(termo):
+    conexao = sqlite3.connect(CAMINHO_BANCO)
+    conexao.row_factory = sqlite3.Row
+    cursor = conexao.cursor()
+
+    cursor.execute("""
+        SELECT * FROM documentos WHERE nome_arquivo LIKE ? OR tipo_documento LIKE ?
+    """, (f"%{termo}%", f"%{termo}%"))
+    documentos = cursor.fetchall()
+    conexao.close()
+
+    return [dict(documento) for documento in documentos]
+
+def apagar_documento(documento_id):
+    conexao = sqlite3.connect(CAMINHO_BANCO)
+    cursor = conexao.cursor()
+
+    cursor.execute(
+        "DELETE FROM documentos WHERE id = ?",
+        (documento_id,)
+    )
+
+    conexao.commit()
+    conexao.close()

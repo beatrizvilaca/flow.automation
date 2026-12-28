@@ -1,0 +1,136 @@
+
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Flow Automação</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+
+<body>
+    <aside>
+    <h2>FLOW <span>AUTOMAÇÃO</span></h2>
+
+    <nav>
+        <ul>
+            <li><a href="/">Dashboard</a></li>
+            <li><a href="#documentos">Documentos</a></li>
+            <li><a href="#pesquisar">Pesquisar</a></li>
+        </ul>
+    </nav>
+</aside>
+
+    <main>
+        <h1>Dashboard</h1>
+        <p>Organize e consulte seus documentos em PDF.</p>
+        <div class="cartoes">
+
+        <div class="cartao">
+            <h3>Petições</h3>
+            <p>{{peticoes}}</p>
+        </div>
+
+        <div class="cartao">
+            <h3>Contratos</h3>
+            <p>{{contratos}}</p>
+        </div>
+
+        <div class="cartao">
+            <h3>Procurações</h3>
+            <p>{{procuracoes}}</p>
+        </div>
+
+        <div class="cartao">
+            <h3>Sentenças</h3>
+            <p>{{sentencas}}</p>
+        </div>
+
+        <div class="cartao">
+            <h3>Total de documentos</h3>
+            <p>{{total}}</p>
+        </div>
+    </div>
+    <div class="formulario">
+<form action="/documentos/upload" method="post" enctype="multipart/form-data">
+    <input type="file" name="arquivo">
+    <button>Enviar PDF</button>
+</form>
+</div>
+<div class="digitar-id">
+    <h2>Pesquisar documento por ID</h2>
+
+    <form id="pesquisar" class="digitar-id" action="/" method="get">
+    <input type="text" name="termo" placeholder="Pesquisar documento...">
+    <div>
+        <button type="submit">Pesquisar</button>
+        <a href="/">
+            <button type="button">Limpar busca</button>
+        </a>
+    </div>
+</form>
+</div>
+{% if documento_pesquisado %}
+    <div class="resultado">
+        <h3>Documento encontrado</h3>
+        <p>ID: {{ documento_pesquisado.id }}</p>
+        <p>Arquivo: {{ documento_pesquisado.nome_arquivo }}</p>
+        <p>Tipo: {{ documento_pesquisado.tipo_documento }}</p>
+        <p>Data: {{ documento_pesquisado.data_processamento }}</p>
+    </div>
+
+{% elif termo and resultados %}
+    {% for documento in resultados %}
+        <div class="resultado">
+            <p>ID: {{ documento.id }}</p>
+            <p>Arquivo: {{ documento.nome_arquivo }}</p>
+            <p>Tipo: {{ documento.tipo_documento }}</p>
+        </div>
+    {% endfor %}
+
+{% elif termo %}
+    <p>Nenhum documento encontrado, tente novamente.</p>
+{% endif %}
+
+</div>
+<h2 id="documentos">Documentos cadastrados</h2>
+
+<table>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Arquivo</th>
+            <th>Tipo</th>
+            <th>Data de processamento</th>
+            <th>Ações</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for documento in documentos %}
+        <tr>
+            <td>{{ documento.id }}</td>
+            <td>{{ documento.nome_arquivo }}</td>
+            <td>{{ documento.tipo_documento }}</td>
+            <td>{{ documento.data_processamento }}</td>
+            <td>
+        <a href="/documentos/baixar/{{ documento.nome_arquivo }}">
+            <button type="button">Baixar</button>
+        </a>
+
+        <form action="/documentos/apagar/{{ documento.id }}" method="post">
+            <button>Excluir</button>
+        </form>
+    </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+    </main>
+
+</body>
+
+</html>
