@@ -1,0 +1,67 @@
+import sqlite3
+import os
+
+# localização do banco de dados
+BASE_DIR = os.path.dirname(os.path.abspath(__file__)) #abspath para obter caminho do arquivo/ dirname retorna pasta que contem arquivo
+CAMINHO_BANCO = os.path.join(BASE_DIR, "flowautomation.db") #join junta partes do caminho
+
+def criar_tabela():
+    conexao = sqlite3.connect(CAMINHO_BANCO)
+    cursor = conexao.cursor()
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS documentos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nome_arquivo TEXT NOT NULL,
+            tipo_documento TEXT,
+            data_processamento DATETIME DEFAULT CURRENT_TIMESTAMP,
+            informacoes_extraidas TEXT
+        )
+    ''')    
+    conexao.commit()
+
+    conexao.close()
+
+def salvar_documento(nome_arquivo, tipo_documento, informacoes):
+    conexao = sqlite3.connect(CAMINHO_BANCO)
+    cursor = conexao.cursor()
+    cursor.execute("""
+        INSERT INTO documentos (
+            nome_arquivo, 
+            tipo_documento, 
+            informacoes_extraidas
+        )
+        VALUES (?, ?, ?)
+    """, (
+        nome_arquivo, 
+        tipo_documento, 
+        str(informacoes)
+    ))
+    conexao.commit()
+    
+    conexao.close()
+
+def listar_documentos():
+    conexao = sqlite3.connect(CAMINHO_BANCO)
+    conexao.row_factory = sqlite3.Row
+    cursor = conexao.cursor()
+    cursor.execute("""
+        SELECT * FROM documentos
+    """)
+    documentos = cursor.fetchall()
+    conexao.close()
+    return [dict(documento) for documento in documentos]
+
+def buscar_documento_por_id(documento_id):
+    conexao = sqlite3.connect(CAMINHO_BANCO)
+    conexao.row_factory = sqlite3.Row
+    cursor = conexao.cursor()
+    cursor.execute("""
+        SELECT * FROM documentos WHERE id = ?
+    """, (documento_id,))
+    documento = cursor.fetchone()
+    conexao.close()
+
+    if documento:
+        return dict(documento)
+    else:
+        return None
